@@ -1,0 +1,127 @@
+Time resolution is 1 ps
+--- 0. Reset values
+[270] AXI_READ Addr: 0x00000008 | Value: 0x00000000
+[270] PASS: SPI_CTRL_REG resets to 0
+[350] AXI_READ Addr: 0x0000000c | Value: 0x00000000
+[350] PASS: SPI_STATUS_REG resets to 0
+[430] AXI_READ Addr: 0x00000010 | Value: 0x00000000
+[430] PASS: SPI_TX_REG resets to 0
+[510] AXI_READ Addr: 0x00000014 | Value: 0x00000000
+[510] PASS: SPI_RX_REG resets to 0
+[590] AXI_READ Addr: 0x00000018 | Value: 0x00000000
+[590] PASS: SPI_CLK_DIV_REG resets to 0
+[590] PASS: cs_n idle high after reset
+[590] PASS: sclk idle high after reset (CPOL = 1)
+--- 1. FPGA_REV_REG
+[670] AXI_READ Addr: 0x00000000 | Value: 0x52000006
+[670] PASS: FPGA_REV_REG = 0x52000006
+[750] AXI_WRITE Addr: 0x00000000 | Value: 0xffffffff
+[830] AXI_READ Addr: 0x00000000 | Value: 0x52000006
+[830] PASS: FPGA_REV_REG is read-only
+--- 2. SPI_CLK_DIV_REG
+[910] AXI_WRITE Addr: 0x00000018 | Value: 0x00000006
+[990] AXI_READ Addr: 0x00000018 | Value: 0x00000006
+[990] PASS: CLK_DIV reads back 0x06
+--- 3. Start a transfer (TX = 0, CTRL = 0x3)
+[1070] AXI_WRITE Addr: 0x00000010 | Value: 0x00000000
+[1150] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[1230] AXI_READ Addr: 0x0000000c | Value: 0x00000001
+[1230] PASS: STATUS: BUSY = 1, DONE = 0 during transfer
+[1310] AXI_READ Addr: 0x00000008 | Value: 0x00000002
+[1310] PASS: CTRL: START reads 0, SPI_EN = 1
+[1310] PASS: cs_n low during transfer
+--- 4. Receive frame 0x14a0, DONE read twice
+[5750] PASS: cs_n high after transfer
+[5750] PASS: 16 SCLK rising edges in one transfer
+[5750] PASS: SCLK period = 280 ns (CLK_DIV 6 -> 3.57 MHz)
+[5750] PASS: MOSI sent TX_DATA = 0x0000
+[5830] AXI_READ Addr: 0x00000014 | Value: 0x000014a0
+[5830] PASS: RX_DATA = known MISO frame 0x14A0
+[5830] PASS: light level = (RX >> 5) & 0xFF = 0xA5
+[5910] AXI_READ Addr: 0x0000000c | Value: 0x00000002
+[5910] PASS: STATUS 1st read: DONE = 1, BUSY = 0
+[5990] AXI_READ Addr: 0x0000000c | Value: 0x00000000
+[5990] PASS: STATUS 2nd read: DONE = 0 (cleared)
+[6070] AXI_READ Addr: 0x00000014 | Value: 0x000014a0
+[6070] PASS: RX_DATA held after DONE is cleared
+[6150] AXI_WRITE Addr: 0x00000010 | Value: 0x0000a5c3
+[6230] AXI_READ Addr: 0x00000010 | Value: 0x0000a5c3
+[6230] PASS: TX_DATA reads back 0xA5C3
+[6310] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[10910] PASS: MOSI sent TX_DATA = 0xA5C3, MSB first
+[10990] AXI_READ Addr: 0x00000014 | Value: 0x00000780
+[10990] PASS: RX_DATA = new frame 0x0780
+[11070] AXI_READ Addr: 0x0000000c | Value: 0x00000002
+[11070] PASS: DONE = 1 after second transfer
+--- 5. SPI_EN = 0, then START
+[11150] AXI_WRITE Addr: 0x00000008 | Value: 0x00000000
+[11230] AXI_WRITE Addr: 0x00000008 | Value: 0x00000001
+[13310] AXI_READ Addr: 0x0000000c | Value: 0x00000000
+[13310] PASS: SPI_EN = 0: BUSY stays 0, no DONE
+[13310] PASS: SPI_EN = 0: cs_n stays 1
+[13310] PASS: SPI_EN = 0: cs_n never went low
+[13390] AXI_READ Addr: 0x00000008 | Value: 0x00000000
+[13390] PASS: CTRL reads 0 (START cleared)
+--- 6. START while busy
+[13470] AXI_WRITE Addr: 0x00000010 | Value: 0x00000000
+[13550] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[13630] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[18550] PASS: START while busy ignored: only 1 transfer
+[18630] AXI_READ Addr: 0x00000014 | Value: 0x000014a0
+[18630] PASS: RX_DATA = frame 0x14A0
+[18710] AXI_READ Addr: 0x0000000c | Value: 0x00000002
+[18710] PASS: DONE = 1 (clear it)
+--- 7. SW_RST
+[18790] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[23390] PASS: before SW_RST: DONE latched = 1
+[23470] AXI_READ Addr: 0x00000014 | Value: 0x00000780
+[23470] PASS: before SW_RST: RX_DATA = 0x0780
+[23550] AXI_WRITE Addr: 0x00000004 | Value: 0x00000001
+[23630] AXI_READ Addr: 0x00000004 | Value: 0x00000000
+[23630] PASS: SW_RST_REG reads 0 (self-cleared)
+[23710] AXI_READ Addr: 0x0000000c | Value: 0x00000000
+[23710] PASS: after SW_RST: DONE = 0
+[23790] AXI_READ Addr: 0x00000014 | Value: 0x00000000
+[23790] PASS: after SW_RST: RX_DATA = 0
+[23870] AXI_READ Addr: 0x00000018 | Value: 0x00000006
+[23870] PASS: after SW_RST: CLK_DIV kept (0x06)
+[23950] AXI_READ Addr: 0x00000008 | Value: 0x00000002
+[23950] PASS: after SW_RST: SPI_EN kept (1)
+[24030] AXI_READ Addr: 0x00000010 | Value: 0x00000000
+[24030] PASS: after SW_RST: TX_DATA kept
+[24030] PASS: exactly one sw_rst pulse
+[24110] AXI_WRITE Addr: 0x00000004 | Value: 0x00000000
+[24170] PASS: writing 0 to SW_RST_REG makes no pulse
+--- 8. Transfer after SW_RST
+[24250] AXI_WRITE Addr: 0x00000008 | Value: 0x00000003
+[28930] AXI_READ Addr: 0x00000014 | Value: 0x00001fe0
+[28930] PASS: after SW_RST: RX_DATA = 0x1FE0
+[29010] AXI_READ Addr: 0x0000000c | Value: 0x00000002
+[29010] PASS: after SW_RST: DONE = 1
+--- 9. Reserved bits
+[29090] AXI_WRITE Addr: 0x00000004 | Value: 0xfffffffe
+[29170] AXI_READ Addr: 0x00000004 | Value: 0x00000000
+[29170] PASS: SW_RST_REG [31:0] read 0
+[29250] AXI_WRITE Addr: 0x00000008 | Value: 0xfffffffe
+[29330] AXI_READ Addr: 0x00000008 | Value: 0x00000002
+[29330] PASS: SPI_CTRL_REG [31:2] read 0
+[29410] AXI_WRITE Addr: 0x0000000c | Value: 0xffffffff
+[29490] AXI_READ Addr: 0x0000000c | Value: 0x00000000
+[29490] PASS: SPI_STATUS_REG [31:2] read 0, RO
+[29570] AXI_WRITE Addr: 0x00000010 | Value: 0xffffffff
+[29650] AXI_READ Addr: 0x00000010 | Value: 0x0000ffff
+[29650] PASS: SPI_TX_REG [31:16] read 0
+[29730] AXI_WRITE Addr: 0x00000014 | Value: 0xffffffff
+[29810] AXI_READ Addr: 0x00000014 | Value: 0x00001fe0
+[29810] PASS: SPI_RX_REG [31:16] read 0, RO
+[29890] AXI_WRITE Addr: 0x00000018 | Value: 0xffffffff
+[29970] AXI_READ Addr: 0x00000018 | Value: 0x000000ff
+[29970] PASS: SPI_CLK_DIV_REG [31:8] read 0
+[30050] AXI_READ Addr: 0x00000000 | Value: 0x52000006
+[30050] PASS: FPGA_REV_REG still 0x52000006
+[30130] AXI_WRITE Addr: 0x00000018 | Value: 0x00000018
+[30210] AXI_READ Addr: 0x00000018 | Value: 0x00000018
+[30210] PASS: CLK_DIV = 0x18 (1 MHz)
+[30210] PASS: 7 START pulses, each 1 clock
+AXI-Lite test completed: ALL 54 CHECKS PASSED
+$finish called at time : 30310 ns : File "c:/Users/Char/Desktop/Projects/ece520-spi-master-soc/ip_repo/spi_controller_1_0/hdl/tb_spi_controller_v1_0.v" Line 437
