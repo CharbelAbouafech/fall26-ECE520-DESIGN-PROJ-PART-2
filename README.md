@@ -20,7 +20,14 @@ tb_spi_controller_v1_0 tests the IP through the AXI bus with a model of the ligh
 
 On the board, every menu option worked and the light level changed with the light on the sensor.
 
-<!-- Add screenshots here -->
+<img width="882" height="1284" alt="Screenshot 2026-12-07 145243" src="https://github.com/user-attachments/assets/bd9a643e-2814-44fd-af4d-4403a88e4213" />
+
+<img width="750" height="1288" alt="Screenshot 2026-12-07 145246" src="https://github.com/user-attachments/assets/193e55b0-941e-40fc-a3bd-68f726166a95" />
+
+
+
+
+
 
 ## Known Issues or Limitations
 
